@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrquestrIA · modo demo</title>
+<style>
+  :root { --fundo:#f6f5f2; --cartao:#fff; --texto:#1d1d1b; --suave:#6b6a66; --linha:#e3e1db; --destaque:#2f5d50;
+          --aviso:#9a5b00; --ruim:#a13030; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--fundo); color:var(--texto); }
+  header { padding:14px 20px; border-bottom:1px solid var(--linha); background:var(--cartao);
+           display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; }
+  .selo { font-size:12px; padding:2px 8px; border-radius:99px; background:#e8efe9; color:var(--destaque); }
+  main { display:grid; grid-template-columns:minmax(320px,1fr) minmax(320px,1fr); gap:16px; padding:16px 20px;
+         max-width:1200px; margin:0 auto; }
+  @media (max-width:860px) { main { grid-template-columns:1fr; } }
+  section { background:var(--cartao); border:1px solid var(--linha); border-radius:10px; padding:14px 16px; }
+  h2 { font-size:14px; margin:0 0 10px; text-transform:uppercase; letter-spacing:.04em; color:var(--suave); }
+  form { display:flex; gap:8px; }
+  input[type=text] { flex:1; padding:9px 10px; border:1px solid var(--linha); border-radius:8px; font:inherit; }
+  button { font:inherit; padding:8px 12px; border-radius:8px; border:1px solid var(--destaque); background:var(--destaque);
+           color:#fff; cursor:pointer; }
+  button.leve { background:#fff; color:var(--destaque); }
+  button.ruim { border-color:var(--ruim); background:#fff; color:var(--ruim); }
+  .frases { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .frases button { font-size:13px; padding:4px 9px; }
+  .conversa { margin-top:12px; display:flex; flex-direction:column; gap:8px; max-height:340px; overflow:auto; }
+  .msg { padding:8px 10px; border-radius:8px; white-space:pre-wrap; }
+  .eu { background:#eef3f1; align-self:flex-end; max-width:85%; }
+  .ele { background:#f4f2ec; max-width:95%; }
+  .pedido { border-top:1px solid var(--linha); padding:8px 0; }
+  .pedido:first-child { border-top:0; }
+  .linha1 { display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap; }
+  .rid { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; cursor:pointer; text-decoration:underline; }
+  .st { font-size:12px; padding:1px 7px; border-radius:99px; background:#eee; }
+  .st.completed { background:#e3f1e6; color:#22653a; } .st.awaiting_approval { background:#fdf1dc; color:var(--aviso); }
+  .st.failed, .st.cancelled, .st.rejected { background:#f8e3e3; color:var(--ruim); }
+  .motivo { color:var(--aviso); font-size:13px; margin-top:4px; }
+  .acoes { display:flex; gap:6px; margin-top:6px; }
+  pre { white-space:pre-wrap; background:#f7f6f3; padding:8px; border-radius:6px; font-size:12.5px; margin:6px 0 0; }
+  ul.lista { margin:0; padding-left:18px; } ul.lista li { margin:2px 0; }
+  .suave { color:var(--suave); font-size:13px; }
+  .abas { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+  .abas button.ativa { background:var(--destaque); color:#fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎼 OrquestrIA</h1><span class="selo">modo demo · dados fictícios</span>
+  <label class="suave">Pessoa:
+    <select id="pessoa"></select>
+  </label>
+  <span class="suave">Login, Google e IA são falsos. Motor, permissões, prova e banco são os de verdade.</span>
+</header>
+<main>
+  <section>
+    <h2>Conversa (o Secretário entende por regras, sem IA)</h2>
+    <form id="form"><input id="texto" type="text" maxlength="2000" placeholder="Ex.: me lembra de pagar a luz amanhã às 9h" autocomplete="off"><button>Enviar</button></form>
+    <div class="frases" id="frases"></div>
+    <div class="conversa" id="conversa"></div>
+  </section>
+  <section>
+    <h2>Pedidos (o que o motor fez, com o nível de permissão)</h2>
+    <div id="pedidos" class="suave">carregando…</div>
+  </section>
+  <section>
+    <h2>O que está guardado</h2>
+    <div class="abas" id="abas"></div>
+    <div id="guardado" class="suave">…</div>
+  </section>
+  <section>
+    <h2>Detalhe do pedido (histórico e prova)</h2>
+    <div id="detalhe" class="suave">Clique no número de um pedido.</div>
+  </section>
+</main>
+<script>
+"use strict";
+const NIVEL = {conversa_nuvem:"P0", sec_ver:"P0", int_agenda_ler:"P0", int_email_ler:"P0", test_read:"P0",
+  sec_lembrete_criar:"P1", sec_conta_criar:"P1", sec_compras_adicionar:"P1", sec_nota_anotar:"P1",
+  sec_aniversario_criar:"P1", sec_conta_paga:"P1", sec_compras_comprei:"P1", sec_lembrete_parar:"P1",
+  int_agenda_criar:"P1", test_echo:"P1", test_approval:"P2"};
+const ABAS = ["lembretes","contas","compras","aniversarios","notas","atividades"];
+let passe = "demo-alex", aba = "lembretes";
+const $ = (id) => document.getElementById(id);
+function el(tag, attrs, ...filhos) {            // todo texto entra como texto (nunca como HTML)
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (k === "onclick") e.onclick = v; else e.setAttribute(k, v); }
+  for (const f of filhos) e.append(f instanceof Node ? f : document.createTextNode(String(f ?? "")));
+  return e;
+}
+async function api(metodo, caminho, corpo) {
+  const r = await fetch(caminho, {method: metodo, headers: {"Authorization": "Bearer " + passe,
+    "Content-Type": "application/json"}, body: corpo ? JSON.stringify(corpo) : undefined});
+  const d = r.status === 204 ? null : await r.json().catch(() => null);
+  if (!r.ok) throw new Error((d && d.erro) || ("HTTP " + r.status));
+  return d;
+}
+function balao(classe, texto) { const c = $("conversa"); c.append(el("div", {class: "msg " + classe}, texto)); c.scrollTop = c.scrollHeight; }
+async function enviar(texto) {
+  if (!texto.trim()) return;
+  balao("eu", texto);
+  try {
+    const {request_id} = await api("POST", "/v1/mensagens", {texto});
+    for (let i = 0; i < 30; i++) {
+      await new Promise((ok) => setTimeout(ok, 400));
+      const p = await api("GET", "/v1/pedidos/" + request_id);
+      if (["completed", "failed", "cancelled"].includes(p.status)) {
+        balao("ele", (p.resultado || p.erro || p.status) + "\n— " + request_id + " (" + (NIVEL[p.tipo] || "?") + ")");
+        break;
+      }
+    }
+  } catch (e) { balao("ele", "Erro: " + e.message); }
+  atualizar();
+}
+async function decidir(rid, sim) {
+  try { await api("POST", "/v1/pedidos/" + rid + (sim ? "/aprovar" : "/recusar"), {}); } catch (e) { alert(e.message); }
+  setTimeout(atualizar, 300); setTimeout(() => detalhe(rid), 1500);
+}
+async function detalhe(rid) {
+  try {
+    const p = await api("GET", "/v1/pedidos/" + rid);
+    const caixa = $("detalhe"); caixa.replaceChildren();
+    caixa.append(el("div", {}, el("b", {}, p.request_id), " · " + p.tipo + " · nível " + (NIVEL[p.tipo] || "?") + " · " + p.status));
+    if (p.resultado) caixa.append(el("pre", {}, p.resultado));
+    if (p.erro) caixa.append(el("pre", {}, "erro: " + p.erro));
+    const ul = el("ul", {class: "lista"});
+    for (const h of p.historico) ul.append(el("li", {}, h.em.slice(11, 19) + "  " + h.de + " → " + h.para + (h.motivo ? "  (" + h.motivo + ")" : "")));
+    caixa.append(el("div", {class: "suave"}, "Histórico (cada passo do contrato de pedidos):"), ul);
+  } catch (e) { $("detalhe").textContent = "Erro: " + e.message; }
+}
+async function pedidos() {
+  const lista = await api("GET", "/v1/pedidos?limite=30");
+  const caixa = $("pedidos"); caixa.replaceChildren();
+  if (!lista.length) { caixa.textContent = "Nenhum pedido ainda."; return; }
+  for (const p of lista) {
+    const linha = el("div", {class: "pedido"},
+      el("div", {class: "linha1"}, el("span", {class: "rid", onclick: () => detalhe(p.request_id)}, p.request_id),
+        el("span", {}, p.tipo + " "), el("span", {class: "st " + p.status}, (NIVEL[p.tipo] || "?") + " · " + p.status)));
+    if (p.precisa_ok) {
+      linha.append(el("div", {class: "motivo"}, "Precisa do seu OK: " + (p.motivo_ok || "")),
+        el("div", {class: "acoes"}, el("button", {onclick: () => decidir(p.request_id, true)}, "Aprovar"),
+          el("button", {class: "ruim", onclick: () => decidir(p.request_id, false)}, "Recusar")));
+    }
+    caixa.append(linha);
+  }
+}
+function quando(v) {                            // ISO do servidor → data/hora local legível
+  if (!v || !String(v).includes("T")) return v || "";
+  const d = new Date(v); return isNaN(d) ? v : d.toLocaleString("pt-BR", {dateStyle: "short", timeStyle: "short"});
+}
+async function guardado() {
+  const caixa = $("guardado");
+  const dados = await api("GET", aba === "atividades" ? "/v1/atividades?limite=20" : "/v1/" + aba);
+  caixa.replaceChildren();
+  if (!dados.length) { caixa.textContent = "Vazio."; return; }
+  const ul = el("ul", {class: "lista"});
+  for (const x of dados) {
+    const partes = aba === "atividades" ? [x.em.slice(0, 16).replace("T", " "), x.tipo, x.situacao, x.resumo]
+      : [x.texto || x.descricao || x.item || x.nome || x.assunto, quando(x.quando || x.vencimento) || (x.dia ? x.dia + "/" + x.mes : ""),
+         x.centavos != null ? "R$ " + (x.centavos / 100).toFixed(2).replace(".", ",") : ""];
+    ul.append(el("li", {}, partes.filter(Boolean).join(" · ")));
+  }
+  caixa.append(ul);
+}
+async function atualizar() {
+  try { await Promise.all([pedidos(), guardado()]); } catch (e) { $("pedidos").textContent = "Erro: " + e.message; }
+}
+async function iniciar() {
+  const info = await (await fetch("/demo/info")).json();
+  for (const p of info.pessoas) $("pessoa").append(el("option", {value: p.passe}, p.nome + " (" + p.passe + ")"));
+  $("pessoa").onchange = (e) => { passe = e.target.value; $("conversa").replaceChildren(); $("detalhe").textContent = "Clique no número de um pedido."; atualizar(); };
+  for (const f of info.frases) $("frases").append(el("button", {class: "leve", type: "button", onclick: () => enviar(f)}, f));
+  for (const a of ABAS) $("abas").append(el("button", {class: "leve", type: "button", "data-aba": a, onclick: (e) => {
+    aba = a; document.querySelectorAll(".abas button").forEach((b) => b.classList.toggle("ativa", b.dataset.aba === a)); guardado(); }}, a));
+  document.querySelector(".abas button").classList.add("ativa");
+  $("form").onsubmit = (e) => { e.preventDefault(); const t = $("texto").value; $("texto").value = ""; enviar(t); };
+  atualizar(); setInterval(atualizar, 4000);
+}
+iniciar();
+</script>
+</body>
+</html>

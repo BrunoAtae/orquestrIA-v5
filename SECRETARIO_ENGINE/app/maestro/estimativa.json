@@ -1,0 +1,8 @@
+{
+  "observacao": "PROVISÓRIO (04/12/2026): multiplicadores da fórmula da estimativa, não preços. Recalibrar por script com o consumo real que o Gateway registrar nos primeiros trabalhos.",
+  "caracteres_por_token": 4,
+  "tokens_sistema": 1500,
+  "tokens_saida_por_arquivo": 3000,
+  "tokens_saida_revisor": 600,
+  "folga_devolucao_pct": 100
+}

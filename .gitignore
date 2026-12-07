@@ -1,0 +1,42 @@
+# Segredos: nunca no Git
+.env
+.env.*
+!.env.exemplo
+*.token
+*.pem
+credentials*.json
+token*.json
+client_secret*.json
+
+# Python
+.venv/
+.venv-*/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Dados locais e logs
+SECRETARIO_ENGINE/config.toml
+logs/
+SECRETARIO_ENGINE/dados/
+*.db
+*.db-shm
+*.db-wal
+*.lock
+# App Flutter (P-56): a lista exata das bibliotecas do app vai para o Git
+!APP/pubspec.lock
+
+# Trabalho local do Claude Code
+.claude/settings.local.json
+
+# Versao publica (portfolio): agentes originais tem dados reais das empresas.
+# A copia anonimizada fica em docs/agentes/.
+.claude/agents/
+
+# Repositorio proprio (BrunoAtae/secretario-app)
+publico/
+
+# Pastas de trabalho
+entrada/
+entregas/
+Saída_Oficial/

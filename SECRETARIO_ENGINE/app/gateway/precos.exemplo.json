@@ -1,0 +1,10 @@
+{
+  "fonte": "PREENCHER: link da página oficial de preços da Anthropic, copiado no dia",
+  "conferido_em": "2026-12-04",
+  "observacao": "Só a forma. Os zeros fazem o Gateway recusar a tabela até o dono copiar os preços oficiais. Unidade: micro-dólares (1 dólar = 1000000) por 1 milhão de tokens.",
+  "modelos": {
+    "haiku": {"entrada_micro_usd_por_milhao": 0, "saida_micro_usd_por_milhao": 0},
+    "sonnet": {"entrada_micro_usd_por_milhao": 0, "saida_micro_usd_por_milhao": 0},
+    "opus": {"entrada_micro_usd_por_milhao": 0, "saida_micro_usd_por_milhao": 0}
+  }
+}

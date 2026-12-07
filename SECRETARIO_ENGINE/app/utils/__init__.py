@@ -1,0 +1,1 @@
+"""Utilitários: log, hora, validadores."""

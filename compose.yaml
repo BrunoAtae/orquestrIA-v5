@@ -1,0 +1,60 @@
+# OrquestrIA · MODO DEMO. Um comando: `docker compose up --build` (ou ./demo.sh, que também roda o roteiro guiado).
+# Tudo local e falso de propósito: nenhuma conta no Supabase, Railway, Google, Spotify, Firebase ou Anthropic.
+#
+#   banco     Postgres 16 + pgvector (a mesma imagem do CI) com as MESMAS migrações do Supabase (nuvem/0xx.sql)
+#   postgrest a API REST que o Supabase usa por baixo: o servidor fala com ela pelo mesmo cliente da produção
+#   servidor  o servidor de verdade (API v1 + laço do motor), montado em modo demo: login, Google e IA falsos
+#
+# Só a porta 8080 do servidor aparece, e só em 127.0.0.1. Banco e PostgREST ficam na rede interna.
+# O "segredo" do passe abaixo é público e só vale aqui dentro. Para outro valor: ORQUESTRIA_DEMO_JWT=... no ambiente.
+name: orquestria-demo
+
+x-segredo-demo: &segredo ${ORQUESTRIA_DEMO_JWT:-orquestria-modo-demo-passe-local-somente-0000000000}
+
+services:
+  banco:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: orquestria
+      POSTGRES_PASSWORD: demo
+    volumes:
+      - ./demo/initdb:/docker-entrypoint-initdb.d:ro
+      - ./demo/sql:/demo/sql:ro
+      - ./SECRETARIO_ENGINE/nuvem:/migracoes:ro
+      - banco-demo:/var/lib/postgresql/data
+    healthcheck:
+      # pelo TCP: durante a inicialização o Postgres só escuta no socket, então "saudável" = migrações aplicadas
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d orquestria"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  postgrest:
+    image: postgrest/postgrest:v12.2.12
+    depends_on:
+      banco:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://authenticator:demo-local-sem-segredo@banco:5432/orquestria
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: *segredo
+      PGRST_SERVER_PORT: "3000"
+
+  servidor:
+    build:
+      context: .
+      dockerfile: demo/Dockerfile
+    image: orquestria-demo-servidor
+    depends_on:
+      postgrest:
+        condition: service_started
+    environment:
+      ORQUESTRIA_DEMO_JWT: *segredo
+      ORQUESTRIA_DEMO_POSTGREST: http://postgrest:3000
+      PORT: "8080"
+    ports:
+      - "127.0.0.1:${ORQUESTRIA_DEMO_PORTA:-8080}:8080"
+
+volumes:
+  banco-demo:

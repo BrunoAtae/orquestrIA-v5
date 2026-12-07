@@ -1,0 +1,7 @@
+# Falsos positivos do gitleaks (regra generic-api-key): listas de nomes de migrações, ex. ("010_corpo.sql", "012_secretario.sql").
+# Conferido à mão em 07/12/2026: nenhuma chave real nos arquivos nem no histórico.
+SECRETARIO_ENGINE/tests/test_sql_iniciativas.py:generic-api-key:17
+SECRETARIO_ENGINE/tests/test_sql_permissoes.py:generic-api-key:7
+de7e6196c8363b20fd3f132774d4b5043c80ca3e:SECRETARIO_ENGINE/tests/test_sql_iniciativas.py:generic-api-key:17
+c9a7c296d8edae4b6c3ddaaabe562a1993f4c47f:SECRETARIO_ENGINE/tests/test_sql_permissoes.py:generic-api-key:7
+4b1aee480a79bb45effb8713cfb227a2134a44e8:SECRETARIO_ENGINE/tests/test_sql_permissoes.py:generic-api-key:7

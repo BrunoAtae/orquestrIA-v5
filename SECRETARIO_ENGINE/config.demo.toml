@@ -1,0 +1,45 @@
+# OrquestrIA · MODO DEMO. Igual ao config.nuvem.exemplo.toml (o servidor de verdade), com três diferenças:
+# pastas de trabalho próprias, o Maestro explicitamente desligado (não há IA no demo) e o fuso fixo.
+# Quem usa: `python main.py demo` (app/demo/servidor.py), dentro do docker compose. Não tem segredo.
+
+estado_backend = "supabase"        # pedidos no Supabase (F1)
+fuso = "America/Sao_Paulo"
+# O disco do Railway se apaga a cada publicação: estas pastas são só de trabalho temporário.
+vault = "/tmp/orquestria-demo/vault"
+pasta_privada = "/tmp/orquestria-demo/privada"
+
+acesso_ao_pc = false               # o servidor nunca mexe em PC (as mãos locais são o app Windows)
+# Só sobem os módulos já migrados para a nuvem. Os outros ainda gravam em arquivo ou usam o PC.
+# Quando uma frente migrar um módulo, ela o tira desta lista.
+modulos_desligados = [
+  "claude_local", "agenda", "lista", "compras", "email", "rotinas", "resumo", "pesquisa", "memoria",
+  "notas", "humor", "metas", "financas", "pc", "leitor", "anexos", "programar", "receitas", "complementos",
+  "jogos", "aplicativos", "playlists", "limpeza", "vigia", "nuvem", "aprendizado",
+  "maestro",                        # demo: sem IA, o Maestro não sobe (o servidor também o desligaria)
+]
+# Ligados na nuvem (por não estarem na lista): secretario_nuvem (F5), integracoes_nuvem (F7: Agenda, Gmail SÓ
+# leitura e Spotify de cada pessoa) e maestro (F6: equipe pelo Gateway; sem ORQUESTRIA_GATEWAY_TOML o servidor
+# desliga o Maestro sozinho). Enviar e-mail continua desligado (o módulo "email" acima é o do PC).
+
+# Tudo que é do PC ou chama o Claude Code local fica desligado no servidor
+conversa_ligada = false
+tradutor_livre = false
+porta_unica = false
+porta_palpite = false
+superior_ligado = false
+painel_chat = false
+painel_retrato_s = 0
+nuvem_ligada = false               # a ponte antiga PC <-> celular é coisa do PC
+voz_ligada = false
+responder_em_audio = false
+vigia_ligado = false
+triagem_email = false
+rotinas_agendadas = false
+resumo_manha_hora = ""
+limpeza_cache_hora = ""
+backup_a_cada_horas = 0
+
+# P2 vindo do app sempre pede o OK na tela de aprovação (origem app_nuvem não é "do dono")
+p2_autoaprovado = true
+freio_p2 = true
+intervalo_ciclo_s = 2.0

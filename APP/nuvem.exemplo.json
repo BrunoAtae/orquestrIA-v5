@@ -1,0 +1,5 @@
+{
+  "ORQUESTRIA_API": "https://SEU-SERVIDOR.up.railway.app",
+  "SUPABASE_URL": "https://SEU-PROJETO.supabase.co",
+  "SUPABASE_CHAVE_PUBLICA": "sb_publishable_..."
+}

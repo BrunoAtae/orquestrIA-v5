@@ -1,0 +1,7 @@
+{
+  "nome": "conta_palavras",
+  "versao": "1.0",
+  "descricao": "Conta as palavras de um texto e diz as 3 que mais aparecem. Exemplo bobo da Fase 6.",
+  "principal": "principal.py",
+  "pede": ["texto_de_entrada", "pasta_de_trabalho", "avisar_usuario"]
+}

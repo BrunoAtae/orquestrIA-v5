@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do Maestro</title>
+<link rel="stylesheet" href="/painel.css">
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <span id="luz" class="luz" aria-hidden="true"></span>
+    <div>
+      <h1>Maestro</h1>
+      <p id="saude" class="sub">conectando…</p>
+    </div>
+  </div>
+  <div class="topo-dir">
+    <button id="avisos" class="botao" type="button" hidden>Ativar avisos do Windows</button>
+    <p id="hora" class="sub"></p>
+  </div>
+</header>
+
+<p id="erro" class="faixa faixa-erro" hidden></p>
+
+<main>
+  <section class="numeros" aria-label="Resumo">
+    <div class="numero"><span id="n-esperando">–</span><small>esperando você</small></div>
+    <div class="numero"><span id="n-andamento">–</span><small>em andamento</small></div>
+    <div class="numero"><span id="n-feitos">–</span><small>concluídos</small></div>
+    <div class="numero"><span id="n-falhas">–</span><small>com falha</small></div>
+  </section>
+
+  <section>
+    <h2>Esperando você</h2>
+    <p class="dica">Para aprovar ou negar, use os botões no Telegram. O painel só mostra.</p>
+    <div id="esperando" class="lista"></div>
+  </section>
+
+  <section>
+    <h2>Agora</h2>
+    <p class="dica">O que está rodando e os últimos passos dos trabalhos longos (comecei, tarefa 2 de 5, terminei).</p>
+    <div id="agora" class="lista"></div>
+    <div id="passos" class="lista passos"></div>
+  </section>
+
+  <section>
+    <h2>Conversa</h2>
+    <div id="conversa" class="lista conversa"></div>
+  </section>
+
+  <section>
+    <h2>Feito</h2>
+    <p class="dica">Cada pedido concluído traz a prova de como o motor conferiu.</p>
+    <div id="feito" class="lista"></div>
+  </section>
+
+  <section>
+    <h2>Aprendido</h2>
+    <div id="aprendido" class="lista"></div>
+  </section>
+
+  <section>
+    <h2>Saúde</h2>
+    <div id="saude-itens" class="saude"></div>
+    <p id="modulos" class="dica"></p>
+    <h3>Porteiro do modo PC</h3>
+    <p class="dica">O que foi barrado por ser exceção (apagar fora do Secretário, sistema, internet, segredos).</p>
+    <div id="porteiro" class="lista"></div>
+    <div id="sec-anomalias" hidden>
+      <h3>Anomalias do Drive</h3>
+      <div id="anomalias" class="lista"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">Painel local, só leitura. Atualiza a cada 5 segundos.</footer>
+<script src="/painel.js"></script>
+</body>
+</html>

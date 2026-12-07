@@ -1,0 +1,378 @@
+<title>Painel do Maestro</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- Painel do Maestro como app do Claude (27/11/2026, decisão do usuário: "Sim, monta no app").
+     Com o acesso total o app poderia tudo; este código só faz três coisas com arquivos:
+     - lê ~/.orquestria/painel/estado.json (o retrato que o motor grava) e ~/.orquestria/painel/conversa.json (o chat);
+     - grava a SUA mensagem do chat em ~/.orquestria/painel/entrada/<id>.tmp e a renomeia para <id>.json.
+     Nunca apaga, nunca roda programa, nunca grava fora da caixa de entrada. Aprovar e negar continuam só no
+     Telegram: pedido P2 vindo do chat sempre pede o seu OK lá (origem "painel", decisão de 27/11/2026).
+     Todo texto entra com textContent: o painel mostra e-mails e mensagens de terceiros. -->
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "notifications", "menu-bar"]}</script>
+<style>
+  /* Layout: barra de saúde no topo, quatro números, listas de cartões (esperando, andamento, recentes, porteiro). */
+  :root {
+    --fundo: #f6f5f2; --cartao: #ffffff; --texto: #1d1d1f; --suave: #6b6b70; --borda: #e4e2dc;
+    --verde: #1f8a4c; --vermelho: #c0392b; --ambar: #b7791f; --azul: #2c5f9e;
+    --fundo-esperando: #fff7e6; --fundo-falha: #fdecea;
+    --fonte: "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --fundo: #17171a; --cartao: #222226; --texto: #ececef; --suave: #9a9aa2; --borda: #34343a;
+    --verde: #4cc37f; --vermelho: #ef6b5e; --ambar: #e3a948; --azul: #79a8e8;
+    --fundo-esperando: #2e2615; --fundo-falha: #33201e; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --fundo: #17171a; --cartao: #222226; --texto: #ececef; --suave: #9a9aa2; --borda: #34343a;
+    --verde: #4cc37f; --vermelho: #ef6b5e; --ambar: #e3a948; --azul: #79a8e8;
+    --fundo-esperando: #2e2615; --fundo-falha: #33201e; color-scheme: dark }
+  * { box-sizing: border-box; }
+  body { background: var(--fundo); color: var(--texto); font: 15px/1.45 var(--fonte); }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--cartao); }
+  .faixa-larga { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+          padding-block: 14px; border-bottom: 1px solid var(--borda); background: var(--cartao);
+          position: sticky; top: env(safe-area-inset-top, 0px); z-index: 1; }
+  .marca { display: flex; gap: 12px; align-items: center; min-width: 0; }
+  h1 { margin: 0; font-size: 20px; }
+  h2 { margin: 26px 0 6px; font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
+  .sub { margin: 0; color: var(--suave); font-size: 13px; }
+  .luz { width: 14px; height: 14px; border-radius: 50%; background: var(--suave); flex: none; }
+  .luz.ok { background: var(--verde); box-shadow: 0 0 0 4px color-mix(in srgb, var(--verde) 25%, transparent); }
+  .luz.aviso { background: var(--ambar); }
+  .luz.mal { background: var(--vermelho); }
+  main { max-width: 980px; margin: 0 auto; padding-block: 4px 32px; }
+  .numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .numero { background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; padding: 12px 14px; }
+  .numero span { display: block; font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .numero small { color: var(--suave); }
+  .dica { margin: 0 0 10px; color: var(--suave); font-size: 13px; }
+  .lista { display: grid; gap: 8px; }
+  .vazio { color: var(--suave); font-style: italic; margin: 4px 0; }
+  .cartao { background: var(--cartao); border: 1px solid var(--borda); border-left: 4px solid var(--borda); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+  .cartao.esperando { background: var(--fundo-esperando); border-left-color: var(--ambar); }
+  .cartao.falha { background: var(--fundo-falha); border-left-color: var(--vermelho); }
+  .cartao.feito { border-left-color: var(--verde); }
+  .cartao.andando { border-left-color: var(--azul); }
+  .linha1 { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .titulo { font-weight: 600; }
+  .meta { color: var(--suave); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .resumo { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .motivo { margin: 6px 0 0; font-size: 13px; }
+  .mensagem { margin: 8px 0 0; padding: 8px 10px; background: var(--fundo); border-radius: 6px; white-space: pre-wrap; font-size: 13px; overflow-wrap: anywhere; }
+  details summary { cursor: pointer; color: var(--suave); font-size: 13px; margin-top: 6px; }
+  .faixa { margin: 0; padding-block: 10px; }
+  .faixa-erro { background: var(--fundo-falha); color: var(--vermelho); }
+  .faixa-info { background: var(--cartao); border-bottom: 1px solid var(--borda); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .botao { font: inherit; font-size: 14px; font-weight: 600; padding: 7px 12px; border-radius: 7px; border: 1px solid var(--borda); background: var(--fundo); color: var(--texto); cursor: pointer; }
+  .botao:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+  .chat { background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; margin-top: 8px; display: flex; flex-direction: column; }
+  .falas { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; max-height: 420px; min-height: 120px; overflow-y: auto; }
+  .fala { max-width: 82%; padding: 8px 11px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+  .fala.voce { align-self: flex-end; background: color-mix(in srgb, var(--azul) 16%, var(--cartao)); }
+  .fala.maestro { align-self: flex-start; background: var(--fundo); border: 1px solid var(--borda); }
+  .fala.enviando { opacity: .65; }
+  .fala .opcoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .fala .opcoes .botao { font-size: 13px; padding: 6px 10px; }
+  .fala small { display: block; margin-top: 3px; color: var(--suave); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .escrever { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--borda); align-items: flex-end; }
+  .escrever textarea { flex: 1; min-width: 0; resize: none; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 8px;
+                       border: 1px solid var(--borda); background: var(--fundo); color: var(--texto); max-height: 160px; }
+  .escrever textarea:focus-visible { outline: 3px solid var(--azul); outline-offset: 1px; }
+  .botao.principal { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .botao:disabled { opacity: .5; cursor: default; }
+  .rodape { text-align: center; color: var(--suave); font-size: 12px; padding-block: 0 24px; }
+  @media (max-width: 640px) { .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+
+<header class="topo faixa-larga">
+  <div class="marca">
+    <span id="luz" class="luz" aria-hidden="true"></span>
+    <div><h1>Maestro</h1><p id="saude" class="sub">preparando…</p></div>
+  </div>
+  <p id="hora" class="sub"></p>
+</header>
+
+<div id="info" class="faixa faixa-info faixa-larga" hidden>
+  <p id="info-texto" style="margin:0"></p>
+  <button id="info-botao" class="botao" type="button" hidden></button>
+</div>
+<p id="erro" class="faixa faixa-erro faixa-larga" hidden></p>
+
+<main class="faixa-larga">
+  <section class="numeros" aria-label="Resumo">
+    <div class="numero"><span id="n-esperando">–</span><small>esperando você</small></div>
+    <div class="numero"><span id="n-andamento">–</span><small>em andamento</small></div>
+    <div class="numero"><span id="n-feitos">–</span><small>concluídos</small></div>
+    <div class="numero"><span id="n-falhas">–</span><small>com falha</small></div>
+  </section>
+  <section aria-label="Conversa com o Maestro"><h2>Conversa com o Maestro</h2>
+    <p class="dica">É a mesma conversa do Telegram: o Maestro lembra do que vocês falaram nos dois. Pode perguntar, pedir ou mandar mudar o sistema. O que precisar do seu OK, você aprova no Telegram.</p>
+    <div class="chat">
+      <div id="falas" class="falas" aria-live="polite"><p class="vazio">Carregando a conversa…</p></div>
+      <form id="form-chat" class="escrever">
+        <textarea id="texto-chat" rows="2" maxlength="2000" placeholder="Escreva para o Maestro… (Enter envia, Shift+Enter pula linha)" aria-label="Mensagem para o Maestro"></textarea>
+        <button id="enviar" class="botao principal" type="submit">Enviar</button>
+      </form>
+    </div>
+  </section>
+  <section><h2>Esperando você</h2>
+    <p class="dica">Para aprovar ou negar, use os botões no Telegram. O painel só mostra.</p>
+    <div id="esperando" class="lista"><p class="vazio">Carregando…</p></div></section>
+  <section><h2>Em andamento</h2><div id="andamento" class="lista"></div></section>
+  <section><h2>Recentes</h2><div id="recentes" class="lista"></div></section>
+  <section><h2>Porteiro do modo PC</h2>
+    <p class="dica">O que foi barrado por ser exceção (apagar fora do Secretário, sistema, internet, segredos).</p>
+    <div id="porteiro" class="lista"></div></section>
+  <section id="sec-anomalias" hidden><h2>Anomalias do Drive</h2><div id="anomalias" class="lista"></div></section>
+</main>
+<footer class="rodape faixa-larga">Lê o retrato que o motor grava a cada 10 segundos; atualiza a cada 5. O chat só grava a sua mensagem na caixa de entrada do motor.</footer>
+
+<script type="module">
+const RETRATO = "~/.orquestria/painel/estado.json";    // lido: o retrato do motor
+const CONVERSA = "~/.orquestria/painel/conversa.json"; // lido: o chat (escrito só pelo Python)
+const ENTRADA = "~/.orquestria/painel/entrada/";       // o ÚNICO lugar onde esta página grava
+const INTERVALO_MS = 5000, INTERVALO_CHAT_MS = 2000, SEM_RESPOSTA_MS = 30000;
+const $ = (id) => document.getElementById(id);
+let desktop = null, vistos = null, ultimoTray = null, avisosOk = false, bandejaOk = false, timer = null;
+
+function el(tag, classe, texto) {
+  const n = document.createElement(tag);
+  if (classe) n.className = classe;
+  if (texto !== undefined && texto !== null) n.textContent = String(texto);
+  return n;
+}
+function hora(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return isNaN(d) ? String(iso) : d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+function info(texto, botao, acao) {
+  $("info").hidden = !texto; $("info-texto").textContent = texto || "";
+  const b = $("info-botao"); b.hidden = !botao; b.textContent = botao || ""; b.onclick = acao || null;
+}
+function erro(texto) { $("erro").hidden = !texto; $("erro").textContent = texto || ""; }
+
+function cartao(c, tipo) {
+  const classe = tipo || (c.status === "failed" ? "falha" : c.status === "completed" ? "feito" : "andando");
+  const box = el("article", "cartao " + classe);
+  const l1 = el("div", "linha1");
+  l1.append(el("span", "titulo", (c.tipo || "") + " · " + (c.situacao || "")), el("span", "meta", (c.id || "") + " · " + hora(c.atualizado || c.criado)));
+  box.append(l1);
+  if (c.resumo) box.append(el("p", "resumo", c.resumo));
+  if (c.motivo) box.append(el("p", "motivo", "Por que pede o seu OK: " + c.motivo));
+  if (c.mensagem) { const det = el("details"); det.append(el("summary", null, "ver o resultado"), el("div", "mensagem", c.mensagem)); box.append(det); }
+  return box;
+}
+function preencher(id, itens, fazer, vazio) {
+  const novos = (itens || []).length ? itens.map(fazer) : [el("p", "vazio", vazio)];
+  $(id).replaceChildren(...novos);
+}
+
+function saude(d) {
+  const idade = (Date.now() - new Date(d.gerado_em).getTime()) / 1000;
+  const intervalo = (d.retrato && d.retrato.intervalo_s) || 10;
+  if (d.retrato && d.retrato.motor_desligado) return ["mal", "Motor DESLIGADO desde " + hora(d.retrato.motor_desligado)];
+  if (!(idade < Math.max(60, 3 * intervalo))) return ["mal", "Motor PARADO ou sem sinal · último retrato há " + Math.round(idade) + " s"];
+  const b = d.motor ? d.motor.batida_ha_s : null;
+  if (b !== null && b !== undefined && b > 180) return ["aviso", "Motor funcionando, ocupado numa tarefa longa · último ciclo há " + Math.round(b / 60) + " min"];
+  return ["ok", "Motor funcionando · retrato de " + Math.round(idade) + " s atrás"];
+}
+
+async function avisar(esperando) {
+  const ids = new Set(esperando.map((c) => c.id));
+  if (vistos !== null && avisosOk) {
+    for (const c of esperando.filter((c) => !vistos.has(c.id)).slice(0, 3)) {
+      const txt = "Maestro: preciso do seu OK. " + (c.tipo || "") + " — " + (c.motivo || c.resumo || c.id);
+      await desktop.notification.show({ body: txt.slice(0, 300) }).catch(() => {});
+    }
+  }
+  vistos = ids;
+  if (bandejaOk && ultimoTray !== esperando.length) {
+    ultimoTray = esperando.length;
+    const dica = esperando.length ? esperando.length + " esperando o seu OK (aprove no Telegram)" : "Nada esperando você";
+    desktop.tray.set({ icon: icone(32), iconIsTemplate: false, toolTip: dica, click: () => desktop.window.show().catch(() => {}) })
+      .catch(() => { bandejaOk = false; });
+  }
+}
+
+function desenhar(d) {
+  const [cls, texto] = saude(d);
+  $("luz").className = "luz " + cls; $("saude").textContent = texto;
+  $("hora").textContent = "atualizado " + hora(d.gerado_em);
+  const cont = d.contagem || {}, esp = d.esperando || [], and = d.andamento || [];
+  $("n-esperando").textContent = esp.length; $("n-andamento").textContent = and.length;
+  $("n-feitos").textContent = cont.completed || 0; $("n-falhas").textContent = cont.failed || 0;
+  document.title = (esp.length ? "(" + esp.length + ") " : "") + "Painel do Maestro";
+  preencher("esperando", esp, (c) => cartao(c, "esperando"), "Nada esperando você.");
+  preencher("andamento", and, (c) => cartao(c, "andando"), "Nada rodando agora.");
+  preencher("recentes", d.recentes, (c) => cartao(c), "Nenhum pedido ainda.");
+  preencher("porteiro", d.porteiro, (p) => {
+    const box = el("article", "cartao falha"), l1 = el("div", "linha1");
+    l1.append(el("span", "titulo", "Barrado: " + (p.motivo || "")), el("span", "meta", (p.pedido || "") + " · " + hora(p.quando)));
+    box.append(l1, el("p", "resumo", p.alvo || "")); return box;
+  }, "Nada barrado recentemente.");
+  const an = d.anomalias || [];
+  $("sec-anomalias").hidden = an.length === 0;
+  preencher("anomalias", an, (a) => el("article", "cartao falha", a), "");
+  avisar(esp);
+}
+
+async function ler() {
+  try {
+    const d = JSON.parse(await desktop.fs.readFile(RETRATO, "utf8"));
+    desenhar(d); erro("");
+  } catch (e) {
+    const m = String(e && e.message || e);
+    $("luz").className = "luz mal";
+    if (m.startsWith("ENOENT")) erro("O motor ainda não gravou o retrato do painel. Religue o motor (a versão nova grava a cada 10 segundos).");
+    else if (m.startsWith("EPERM")) { erro("Sem permissão para ler. Abra as permissões do app e ligue o acesso total."); pararLeitura(); pedirAcesso(); }
+    else erro("Não consegui ler o retrato do motor (" + m + ").");
+  }
+}
+// ---------------------------------------------------------------- chat
+let timerChat = null, chatPronto = false, ultimaFala = null, assinatura = "";
+const enviando = new Map(); // id -> {texto, quando}: mensagens gravadas que o motor ainda não pegou
+
+function fala(de, texto, quando, extra, via, opcoes) {
+  const b = el("div", "fala " + de + (extra ? " " + extra : ""), texto);
+  if (Array.isArray(opcoes) && opcoes.length) { // porta única: "Secretário ou Code?" e "era para o outro"
+    const linha = el("div", "opcoes");
+    for (const o of opcoes.slice(0, 3)) {
+      if (!o || typeof o.texto !== "string" || !/^\/rumo [0-9a-f]{8} [sc]$/.test(o.texto)) continue;
+      const bt = el("button", "botao", String(o.rotulo || o.texto));
+      bt.type = "button";
+      bt.addEventListener("click", () => { bt.disabled = true; mandar(o.texto, String(o.rotulo || o.texto)); });
+      linha.append(bt);
+    }
+    b.append(linha);
+  }
+  b.append(el("small", null, (de === "voce" ? "você" : "Maestro") + (via ? " · pelo " + via : "") + (quando ? " · " + hora(quando) : "")));
+  return b;
+}
+let ultimasMsgs = [], pensando = false;
+function desenharChat(msgs) {
+  ultimasMsgs = msgs;
+  const caixa = $("falas");
+  const noFim = caixa.scrollHeight - caixa.scrollTop - caixa.clientHeight < 40;
+  const vistas = new Set(msgs.filter((m) => m.de === "voce").map((m) => m.id));
+  for (const id of vistas) enviando.delete(id);
+  const itens = msgs.map((m) => fala(m.de === "voce" ? "voce" : "maestro", m.texto, m.quando, null, m.via, m.opcoes));
+  for (const [, p] of enviando) {
+    const atrasada = Date.now() - p.quando > SEM_RESPOSTA_MS;
+    itens.push(fala("voce", p.texto, null, "enviando"));
+    if (atrasada) itens.push(el("p", "vazio", "O motor ainda não pegou esta mensagem. Ele está ligado na versão nova?"));
+  }
+  if (pensando) itens.push(el("p", "vazio", "Maestro está pensando…"));
+  const nova = JSON.stringify(msgs.length) + (msgs.length ? msgs[msgs.length - 1].quando + msgs[msgs.length - 1].texto : "") + enviando.size + pensando
+    + msgs.filter((m) => m.opcoes).length;
+  if (nova === assinatura && !enviando.size) return;
+  assinatura = nova;
+  caixa.replaceChildren(...(itens.length ? itens : [el("p", "vazio", "Nenhuma conversa ainda. Mande um \"oi\" ou \"o que falta hoje\".")]));
+  if (noFim || enviando.size) caixa.scrollTop = caixa.scrollHeight;
+  const ultima = msgs.filter((m) => m.de !== "voce").pop();
+  if (ultima && ultimaFala !== null && ultima.quando + ultima.texto !== ultimaFala && document.hidden && avisosOk)
+    desktop.notification.show({ body: ("Maestro: " + ultima.texto).slice(0, 300) }).catch(() => {});
+  if (ultima) ultimaFala = ultima.quando + ultima.texto; else if (ultimaFala === null) ultimaFala = "";
+}
+async function lerConversa() {
+  try {
+    const d = JSON.parse(await desktop.fs.readFile(CONVERSA, "utf8"));
+    pensando = d.pensando === true;
+    desenharChat(Array.isArray(d.mensagens) ? d.mensagens : []);
+  } catch (e) {
+    const m = String(e && e.message || e);
+    if (m.startsWith("ENOENT") && !ultimasMsgs.length) desenharChat([]);
+  }
+}
+function novoId() {
+  const r = new Uint8Array(6); crypto.getRandomValues(r);
+  return Date.now().toString(36) + "-" + Array.from(r, (x) => x.toString(16).padStart(2, "0")).join("");
+}
+// Grava UMA mensagem sua na caixa de entrada (o texto digitado ou o de um botão). `mostrar`: o que aparece enquanto envia.
+async function mandar(texto, mostrar) {
+  if (!chatPronto) { erro("O chat precisa do acesso ao seu computador. Use o botão \"Permitir leitura\" acima."); return false; }
+  const id = novoId();
+  try {
+    await desktop.fs.writeFile(ENTRADA + id + ".tmp", JSON.stringify({ id, texto }), "utf8");
+    await desktop.fs.rename(ENTRADA + id + ".tmp", ENTRADA + id + ".json"); // o motor só pega o arquivo pronto
+    enviando.set(id, { texto: mostrar || texto, quando: Date.now() });
+    erro("");
+    desenharChat(ultimasMsgs); lerConversa();
+    return true;
+  } catch (e) {
+    const m = String(e && e.message || e);
+    erro(m.startsWith("ENOENT") ? "A caixa de entrada do motor não existe ainda. Religue o motor (a versão nova cria a caixa)."
+                                : "Não consegui mandar a mensagem (" + m + ").");
+    return false;
+  }
+}
+async function enviar(ev) {
+  ev.preventDefault();
+  const campo = $("texto-chat"), texto = campo.value.trim();
+  if (!texto) return;
+  $("enviar").disabled = true;
+  try { if (await mandar(texto)) campo.value = ""; }
+  finally { $("enviar").disabled = false; campo.focus(); }
+}
+$("form-chat").addEventListener("submit", enviar);
+$("texto-chat").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form-chat").requestSubmit(); }
+});
+
+function comecar() {
+  if (!timer) { ler(); timer = setInterval(ler, INTERVALO_MS); }
+  if (!timerChat) { chatPronto = true; lerConversa(); timerChat = setInterval(lerConversa, INTERVALO_CHAT_MS); }
+}
+function pararLeitura() { clearInterval(timer); timer = null; clearInterval(timerChat); timerChat = null; chatPronto = false; }
+
+function icone(px) {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#2c5f9e"; g.beginPath(); g.roundRect(8, 8, 240, 240, 52); g.fill();
+  g.strokeStyle = "#ffffff"; g.lineWidth = 18; g.lineCap = "round";
+  g.beginPath(); g.moveTo(70, 190); g.lineTo(186, 66); g.stroke();
+  g.fillStyle = "#ffffff"; g.beginPath(); g.arc(70, 190, 22, 0, Math.PI * 2); g.fill();
+  if (px && px < 256) { const p = document.createElement("canvas"); p.width = p.height = px; p.getContext("2d").drawImage(c, 0, 0, px, px); return p.toDataURL("image/png"); }
+  return c.toDataURL("image/png");
+}
+
+async function aplicarPermissoes(estado) {
+  avisosOk = estado.notifications === "granted";
+  bandejaOk = estado["menu-bar"] === "granted";
+  if (estado["full-access"] === "granted") { info(""); comecar(); return true; }
+  return false;
+}
+function pedirAcesso(estado) {
+  const negado = estado && estado["full-access"] === "denied";
+  $("luz").className = "luz aviso";
+  $("saude").textContent = negado ? "Leitura negada: o painel não vê o motor" : "Esperando você permitir a leitura (botão logo abaixo)";
+  $("esperando").replaceChildren(el("p", "vazio", "Clique em \"Permitir leitura\" na faixa acima para ver os pedidos."));
+  if (estado && estado["full-access"] === "unavailable") {
+    $("saude").textContent = "Acesso ainda indisponível";
+    info("O Claude não liberou o acesso total para este app agora (pode estar entrando na conta). Feche e abra o app de novo.");
+    return;
+  }
+  info(negado ? "O acesso total foi negado, então o painel não consegue ler o motor."
+              : "Para mostrar o motor e conversar, o painel precisa de acesso ao seu computador. Ele lê o retrato e a conversa e grava só as suas mensagens na caixa de entrada do motor; nunca apaga nem roda nada.",
+       negado ? "Abrir permissões" : "Permitir leitura",
+       async () => {
+         if (negado) { await desktop.permissions.manage().catch(() => {}); const s = await desktop.permissions.state(); if (!(await aplicarPermissoes(s))) pedirAcesso(s); return; }
+         const s = await desktop.permissions.request(["full-access", "notifications", "menu-bar"]).catch(() => null);
+         if (!s || !(await aplicarPermissoes(s))) pedirAcesso(s || await desktop.permissions.state());
+       });
+}
+
+desktop = await claude.use("desktop");
+if (!desktop?.fs) {
+  $("saude").textContent = "abra pelo app instalado"; $("luz").className = "luz aviso";
+  $("esperando").replaceChildren(el("p", "vazio", "O painel só lê o motor dentro do app instalado."));
+  const estado = await desktop?.install.state().catch(() => "unavailable");
+  if (estado === "available") info("Este painel funciona como app no seu Windows. Instale e abra pelo ícone novo.", "Instalar como app",
+    async () => { const r = await desktop.install.request().catch(() => "failed"); info(r === "installed" ? "Instalado. Abra o \"Painel do Maestro\" pelo menu Iniciar." : "Não instalou (" + r + ")."); });
+  else if (estado === "installed") info("O app já está instalado. Abra o \"Painel do Maestro\" pelo menu Iniciar.");
+  else info("Abra esta página no app do Claude no Windows para instalar o painel.");
+} else {
+  desktop.app.dock.setIcon(icone()).catch(() => {});
+  const s = await desktop.permissions.state().catch(() => null);
+  if (!s || !(await aplicarPermissoes(s))) pedirAcesso(s);
+}
+</script>

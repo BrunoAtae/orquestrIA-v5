@@ -1,0 +1,36 @@
+# Configuração do Gateway de IA (F2). Copie para gateway.toml (fora do repositório) e preencha.
+# Os números saem do script:  python -m app.gateway.calcular_cota --entrada parametros_cota.json
+# Com zeros, o Gateway RECUSA montar (de propósito: número nunca de cabeça).
+
+# Tabela de preços copiada da página oficial no dia (forma em precos.exemplo.json).
+precos = "precos.json"
+
+# Tomada da API paga. false = nenhum byte sai para a API. A chave fica na variável ANTHROPIC_API_KEY.
+api_ligada = false
+
+# Modelo (nome lógico, com preço na tabela) de cada papel. Sugestão do plano; o dono aprova.
+[modelos_por_papel]
+secretario = "haiku"
+maestro_planejador = "opus"
+maestro_executor = "haiku"
+maestro_revisor = "sonnet"
+
+# Nome lógico → id oficial do modelo na API. Só é usado com api_ligada = true. Copiar os ids da documentação no dia.
+[modelos_api]
+haiku = "PREENCHER"
+sonnet = "PREENCHER"
+opus = "PREENCHER"
+
+# Trava invisível do Secretário/Haiku (o usuário nunca vê): chamadas por minuto e por dia, por usuário.
+[trava]
+por_minuto = 0
+teto_dia = 0
+
+# Avisa o dono quando o gasto do Secretário (todos os usuários) no mês passar deste valor (micro-dólares).
+[alerta]
+limite_micro_usd = 0
+
+# Cota mensal do Maestro por usuário (micro-dólares). O usuário só vê porcentagem.
+[cota]
+mensal_micro_usd = 0
+admin_sem_cota = false

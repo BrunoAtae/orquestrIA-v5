@@ -1,0 +1,17 @@
+# O que NÃO entra na imagem do servidor. Segredo nunca entra: as chaves ficam nas variáveis do Railway.
+.env
+.env*
+*.env
+*.toml
+!config.nuvem.exemplo.toml
+*.json
+*.pem
+*.key
+tests
+**/__pycache__
+**/*.pyc
+.pytest_cache
+07_SISTEMA_DADOS
+complementos_exemplo
+rotinas.exemplo.yaml
+*.log

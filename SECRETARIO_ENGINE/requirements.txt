@@ -1,0 +1,24 @@
+# Motor do Secretário v3. Instalar no venv fora do Drive:
+#   C:/Users/SeuUsuario/.orquestria/venv/Scripts/python.exe -m pip install -r requirements.txt
+# Sem Ollama (decisão de 24/11/2026).
+pydantic>=2.14,<3
+tzdata>=2026.1
+pytest>=8.4,<9
+keyring>=25.7,<26  # Fase 6: segredos do Google no cofre do Windows
+playwright>=1.49,<2  # P-41: navegador do Secretário (depois: python -m playwright install chromium)
+# P-49 (29/11/2026): usadas pelos agentes (planilha, PDF, Word e PowerPoint), não pelo motor
+pandas>=3.1,<4
+# 05/12/2026: ler .xlsx (app/workers/planilha_perfil.py, app/rotinas/). Faltava aqui; o teste test_perfil_de_xlsx acusou.
+openpyxl>=3.1,<4
+pymupdf>=2.2,<3
+python-docx>=1.2,<2
+python-pptx>=1.0,<2
+# P-56, Fase 0 (02/12/2026): porta do motor para os apps (main.py porta)
+fastapi>=0.165,<1
+# 04/12/2026: a 1.46 do opentelemetry-api mudou o get_logger e o fastapi 0.165 quebra (erro 500 em toda rota). Soltar quando o fastapi corrigir.
+opentelemetry-api>=1.45,<1.46
+uvicorn>=0.55,<1
+# 03/12/2026: aviso no celular (push) — assina o login da conta de serviço do Firebase (app/nuvem/aviso_push.py)
+cryptography>=42
+# 02/12/2026: clicar no Tocar da playlist no Spotify pela acessibilidade do Windows (app/workers/spotify_tela.py)
+uiautomation==2.0.29; sys_platform == "win32"

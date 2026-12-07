@@ -1,0 +1,14 @@
+# Servidor da nuvem (Railway). Só o que o comando `python main.py nuvem` usa.
+# Fica de fora o que é do PC: playwright, keyring, uiautomation, pandas e companhia, e o pytest.
+pydantic>=2.14,<3
+tzdata>=2026.1
+fastapi>=0.165,<1
+# 04/12/2026: a 1.46 do opentelemetry-api mudou o get_logger e o fastapi 0.165 quebra (erro 500 em toda rota). Soltar quando o fastapi corrigir.
+opentelemetry-api>=1.45,<1.46
+uvicorn>=0.55,<1
+# assina o passe da conta de serviço do Firebase (aviso push)
+cryptography>=42
+# F6: o Maestro faz contas em tabelas (CSV) com pandas, nunca de cabeça
+pandas>=3.1,<4
+# F8: memória com RAG (embeddings sem placa de vídeo). Só carrega com ORQUESTRIA_MEMORIA=ligada
+fastembed>=0.5,<1

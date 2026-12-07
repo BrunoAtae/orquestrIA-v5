@@ -1,0 +1,28 @@
+{
+  "observacao": "Só a forma. Troque cada PREENCHER pelo valor do dia (dólar, contribuição) e pelos tamanhos medidos no registro do Gateway. 'estimado': true quando o tamanho foi chutado pelo dono, false quando foi medido.",
+  "precos": "precos.json",
+  "contribuicao_mensal_reais": "PREENCHER (ex.: entre 5 e 10)",
+  "dolar_em_reais": "PREENCHER (cotação do dia)",
+  "fracao_para_ia": "PREENCHER (parte da contribuição que pode ir para IA; o resto paga o Railway)",
+  "usuarios": 0,
+  "folga_trava": 0,
+  "folga_alerta": "PREENCHER",
+  "haiku": {
+    "modelo": "haiku",
+    "tokens_entrada": 0,
+    "tokens_saida": 0,
+    "chamadas_normais_por_dia": 0,
+    "pico_normal_por_minuto": 0
+  },
+  "trabalhos_maestro": {
+    "relatorio_de_vendas": {"estimado": true, "chamadas": [
+      {"modelo": "opus", "tokens_entrada": 0, "tokens_saida": 0},
+      {"modelo": "haiku", "tokens_entrada": 0, "tokens_saida": 0},
+      {"modelo": "sonnet", "tokens_entrada": 0, "tokens_saida": 0}
+    ]},
+    "planilha_grande": {"estimado": true, "chamadas": [{"modelo": "opus", "tokens_entrada": 0, "tokens_saida": 0}]},
+    "website": {"estimado": true, "chamadas": [{"modelo": "opus", "tokens_entrada": 0, "tokens_saida": 0}]},
+    "erro_em_codigo": {"estimado": true, "chamadas": [{"modelo": "opus", "tokens_entrada": 0, "tokens_saida": 0}]},
+    "organizar_pastas": {"estimado": true, "chamadas": [{"modelo": "opus", "tokens_entrada": 0, "tokens_saida": 0}]}
+  }
+}

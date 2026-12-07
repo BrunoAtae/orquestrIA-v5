@@ -1,0 +1,20 @@
+# Imagem do servidor montada da raiz: entra SÓ a pasta SECRETARIO_ENGINE, e sem segredo nenhum.
+*
+!SECRETARIO_ENGINE
+SECRETARIO_ENGINE/**/.env*
+SECRETARIO_ENGINE/**/*.env
+SECRETARIO_ENGINE/**/*.toml
+!SECRETARIO_ENGINE/config.nuvem.exemplo.toml
+!SECRETARIO_ENGINE/config.demo.toml
+SECRETARIO_ENGINE/**/*.json
+!SECRETARIO_ENGINE/app/maestro/estimativa.json
+SECRETARIO_ENGINE/**/*.pem
+SECRETARIO_ENGINE/**/*.key
+SECRETARIO_ENGINE/tests
+SECRETARIO_ENGINE/**/__pycache__
+SECRETARIO_ENGINE/**/*.pyc
+SECRETARIO_ENGINE/.pytest_cache
+SECRETARIO_ENGINE/07_SISTEMA_DADOS
+SECRETARIO_ENGINE/complementos_exemplo
+SECRETARIO_ENGINE/rotinas.exemplo.yaml
+SECRETARIO_ENGINE/**/*.log

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070d20" />
+  <title>OrquestrIA v3 — Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <div class="app-shell">
+    <aside class="icon-rail" aria-label="Navegação principal">
+      <div class="brand-mark" title="OrquestrIA"><span class="wave">∿</span></div>
+      <nav class="rail-nav">
+        <button class="rail-btn active" data-page="home" title="Início"><span>⌂</span></button>
+        <button class="rail-btn" data-page="chat" title="Conversas"><span>▤</span></button>
+        <button class="rail-btn" data-page="tasks" title="Tarefas"><span>☑</span></button>
+        <button class="rail-btn" data-page="kanban" title="Kanban"><span>▦</span></button>
+        <button class="rail-btn" data-page="calendar" title="Calendário"><span>▣</span></button>
+        <button class="rail-btn" data-page="memory" title="Memória"><span>⌘</span></button>
+      </nav>
+      <div class="rail-bottom">
+        <button class="rail-btn" id="themeToggle" title="Alternar tema"><span>◐</span></button>
+        <button class="avatar-mini" title="Perfil">B</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="wordmark"><div class="mini-orb">∿</div><div><strong>OrquestrIA <em>v3</em></strong><small>Seu assistente pessoal inteligente</small></div></div>
+        <div class="context-strip">
+          <button class="date-pill" id="datePill">▣ <span>Hoje</span>⌄</button>
+          <button class="context-chip" data-page="calendar"><span class="chip-icon blue">▣</span><span><b>Agenda</b><small>2 compromissos</small></span></button>
+          <button class="context-chip" data-page="tasks"><span class="chip-icon green">✓</span><span><b>Tarefas</b><small><span id="topPending">4</span> pendentes</small></span></button>
+          <button class="context-chip" data-page="kanban"><span class="chip-icon violet">▥</span><span><b>Projetos</b><small>1 em andamento</small></span></button>
+          <button class="context-chip mood-chip" id="moodQuick"><span class="chip-icon yellow">☻</span><span><b>Humor</b><small id="moodTop">Como você está?</small></span></button>
+          <button class="carousel-arrow" id="contextNext" title="Mais indicadores">›</button>
+        </div>
+        <div class="top-actions">
+          <label class="search-box"><span>⌕</span><input id="globalSearch" placeholder="Buscar..." /></label>
+          <button class="circle-btn" id="topTheme" title="Tema">☼</button>
+          <button class="circle-btn notification-btn" id="notifications" title="Notificações">♧<i>2</i></button>
+          <button class="avatar" title="Perfil">B</button>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <section class="center-column">
+          <div class="page-view" id="homePage">
+            <section class="hero-panel">
+              <div class="hero-glow"></div>
+              <div class="hero-copy">
+                <div class="assistant-status"><span class="status-symbol">✦</span> MAESTRO <span class="online-dot"></span><span class="online-text">Online</span></div>
+                <p class="eyebrow">SEU CENTRO DE COMANDO</p>
+                <h1>Bom dia, <span>Alex!</span> <b class="wave-hand">👋</b></h1>
+                <h2>Como posso ajudar você hoje?</h2>
+                <p class="hero-subtitle">Organize suas ideias, coordene seus projetos e deixe o trabalho operacional com o Maestro.</p>
+              </div>
+              <div class="hero-art" aria-label="Representação visual do Maestro">
+                <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+                <div class="bot">
+                  <div class="bot-antenna"></div><div class="bot-head"><div class="ear left"></div><div class="ear right"></div><div class="bot-face"><i></i><i></i><b></b></div></div>
+                  <div class="bot-neck"></div><div class="bot-body"><div class="chest-mark">∿</div></div>
+                </div>
+                <div class="floating-tag tag-one">✧ Planejar meu dia</div><div class="floating-tag tag-two">⌁ Analisar documentos</div>
+              </div>
+              <div class="hero-shortcuts">
+                <button class="suggestion purple" data-prompt="Resuma meus e-mails e destaque o que exige minha atenção."><span>ϟ</span> Resumir meus e-mails</button>
+                <button class="suggestion teal" data-prompt="Quero criar uma nova tarefa de trabalho."><span>✓</span> Criar tarefa de trabalho</button>
+                <button class="suggestion amber" data-prompt="Mostre meus próximos compromissos."><span>▣</span> Ver minha agenda</button>
+                <button class="suggestion violet" data-prompt="Vamos revisar meus projetos ativos."><span>▰</span> Acessar projetos</button>
+              </div>
+              <div class="hero-dots"><i class="selected"></i><i></i><i></i><i></i></div>
+            </section>
+            <section class="chat-composer">
+              <button class="composer-tool" id="attachBtn" title="Anexar arquivo">⌁</button>
+              <button class="composer-tool" id="voiceBtn" title="Entrada por voz">♩</button>
+              <form id="chatForm"><input id="chatInput" autocomplete="off" placeholder="Digite sua solicitação para o Maestro..." /><button class="send-btn" aria-label="Enviar">➤</button></form>
+            </section>
+            <div class="below-composer"><span>✧ Sugestões:</span><button data-prompt="Planeje meu dia considerando minhas tarefas e agenda.">Planejar meu dia</button><button data-prompt="Ajude-me a analisar este documento.">Analisar documentos</button><button data-prompt="Quero estruturar um novo projeto.">Criar um projeto</button><button id="moreSuggestions">Mais⌄</button></div>
+            <section class="conversation-preview" id="conversationPreview" hidden>
+              <div class="message maestro-message"><span class="message-avatar">✦</span><div><b>Maestro</b><p id="replyText">Estou pronto para ajudar.</p><small>Prévia local de interface · integração ainda não conectada</small></div></div>
+              <div class="message user-message" id="userMessage"></div>
+            </section>
+          </div>
+
+          <div class="page-view secondary-page" id="tasksPage" hidden>
+            <div class="page-heading"><div><p class="eyebrow">ORGANIZAÇÃO</p><h1>Minhas <span>tarefas</span></h1><p>Prioridades claras para manter o trabalho em movimento.</p></div><button class="primary-btn" id="addTask">＋ Nova tarefa</button></div>
+            <div class="task-toolbar"><div class="filter-pills"><button class="filter active" data-filter="all">Todas</button><button class="filter" data-filter="open">Pendentes</button><button class="filter" data-filter="done">Concluídas</button></div><span class="muted" id="taskCount">4 tarefas</span></div>
+            <div class="task-list large-task-list" id="fullTaskList"></div>
+          </div>
+
+          <div class="page-view secondary-page" id="kanbanPage" hidden>
+            <div class="page-heading"><div><p class="eyebrow">PROJETOS</p><h1>Quadro <span>Kanban</span></h1><p>Acompanhe o fluxo de trabalho dos seus projetos.</p></div><button class="primary-btn" id="addKanban">＋ Novo cartão</button></div>
+            <div class="kanban-board">
+              <div class="kanban-column"><h3><i class="dot todo"></i> A fazer <b>2</b></h3><article class="kanban-card"><small>ORQUESTRIA</small><strong>Definir estrutura do frontend</strong><p>Organizar componentes e navegação.</p><span class="card-tag blue-tag">Interface</span></article><article class="kanban-card"><small>PESSOAL</small><strong>Revisar planejamento semanal</strong><p>Consolidar prioridades.</p><span class="card-tag amber-tag">Planejamento</span></article></div>
+              <div class="kanban-column"><h3><i class="dot doing"></i> Em andamento <b>1</b></h3><article class="kanban-card"><small>ORQUESTRIA</small><strong>Arquitetura do Maestro</strong><p>Alinhar contratos entre agentes.</p><span class="card-tag violet-tag">Arquitetura</span></article></div>
+              <div class="kanban-column"><h3><i class="dot done"></i> Concluído <b>1</b></h3><article class="kanban-card"><small>ORQUESTRIA</small><strong>Direção visual aprovada</strong><p>Referência visual validada.</p><span class="card-tag green-tag">Design</span></article></div>
+            </div>
+          </div>
+
+          <div class="page-view secondary-page" id="calendarPage" hidden>
+            <div class="page-heading"><div><p class="eyebrow">TEMPO E ROTINA</p><h1>Minha <span>agenda</span></h1><p>Uma visão rápida dos próximos compromissos.</p></div><button class="primary-btn" id="addEvent">＋ Novo evento</button></div>
+            <div class="calendar-card"><div class="calendar-date"><span>QUI</span><strong>04</strong><small>DEZEMBRO 2026</small></div><div class="event-list"><div class="event"><i class="dot doing"></i><div><b>Revisão de projeto OrquestrIA</b><small>09:30 – 10:30 · Trabalho</small></div></div><div class="event"><i class="dot done"></i><div><b>Bloco de foco</b><small>14:00 – 15:30 · Pessoal</small></div></div><div class="event"><i class="dot todo"></i><div><b>Revisar tarefas da semana</b><small>17:00 – 17:30 · Planejamento</small></div></div></div></div>
+          </div>
+
+          <div class="page-view secondary-page" id="chatPage" hidden>
+            <div class="page-heading"><div><p class="eyebrow">HISTÓRICO</p><h1>Conversas com o <span>Maestro</span></h1><p>Continue uma conversa ou inicie uma nova solicitação.</p></div><button class="primary-btn" id="newChat">＋ Nova conversa</button></div>
+            <div class="empty-state"><div class="empty-orb">✦</div><h2>Seu espaço de conversa</h2><p>As conversas reais aparecerão aqui quando a interface estiver conectada ao motor Python.</p><button class="secondary-btn" data-page="home">Voltar ao Maestro</button></div>
+          </div>
+
+          <div class="page-view secondary-page" id="memoryPage" hidden>
+            <div class="page-heading"><div><p class="eyebrow">CONHECIMENTO</p><h1>Memória & <span>Vault</span></h1><p>Acesso organizado às informações e aos projetos do seu ambiente.</p></div></div>
+            <div class="memory-grid"><article class="memory-card"><span>⌘</span><h3>Memória central</h3><p>Regras, preferências e contexto persistente.</p></article><article class="memory-card"><span>▰</span><h3>Projetos</h3><p>Planos, decisões e andamento de cada frente.</p></article><article class="memory-card"><span>▤</span><h3>Documentos</h3><p>Arquivos e referências indexadas no Vault.</p></article></div>
+            <div class="notice">A navegação do Vault é demonstrativa. Nenhum arquivo local é lido ou alterado nesta versão.</div>
+          </div>
+        </section>
+
+        <aside class="utility-panel">
+          <div class="widget tasks-widget">
+            <div class="widget-heading"><h3><span class="heading-icon green">✓</span> Minhas tarefas</h3><button class="text-link" data-page="tasks">Ver todas →</button></div>
+            <div class="task-list" id="sideTaskList"></div>
+            <button class="widget-add" id="quickAddTask">＋ Adicionar tarefa</button>
+          </div>
+          <div class="widget mood-widget">
+            <div class="widget-heading"><h3><span class="heading-icon yellow">☻</span> Meu humor</h3><span class="sparkline">▂▄▃▆▇</span></div>
+            <button class="mood-content" id="moodOpen"><span class="mood-face" id="moodFace">☺</span><span><b id="moodLabel">Como você está?</b><small id="moodDescription">Faça um check-in rápido.</small></span><span class="edit-mark">↗</span></button>
+          </div>
+          <div class="widget events-widget">
+            <div class="widget-heading"><h3><span class="heading-icon blue">▣</span> Próximos eventos</h3><button class="text-link" data-page="calendar">Agenda →</button></div>
+            <div class="mini-event"><i class="dot violet-dot"></i><div><b>Revisão de projeto OrquestrIA</b><small>09:30 – 10:30</small></div></div>
+            <div class="mini-event"><i class="dot green-dot"></i><div><b>Bloco de foco</b><small>14:00 – 15:30</small></div></div>
+            <button class="widget-add" id="quickAddEvent">＋ Novo compromisso</button>
+          </div>
+          <div class="widget agents-widget">
+            <div class="widget-heading"><h3><span class="heading-icon violet">∿</span> Agentes em atividade</h3><button class="text-link" id="agentsDetails">Detalhes →</button></div>
+            <div class="agent-row"><div class="agent"><span class="agent-orb maestro-orb">✦<i></i></span><b>Maestro</b><small>Online</small></div><div class="agent"><span class="agent-orb research-orb">⌕<i></i></span><b>Pesquisa</b><small>Disponível</small></div><div class="agent"><span class="agent-orb analysis-orb">▥<i></i></span><b>Análise</b><small>Aguardando</small></div></div>
+          </div>
+          <div class="widget focus-widget"><div class="widget-heading"><h3><span class="heading-icon amber">◷</span> Foco de hoje</h3><span class="muted tiny">estimativa</span></div><div class="focus-line"><div class="progress-ring"><strong>72%</strong></div><div><b>Bom ritmo</b><small>Continue no seu ritmo.</small></div></div></div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <dialog id="quickDialog"><form method="dialog" id="quickDialogForm"><div class="dialog-head"><div><p class="eyebrow">AÇÃO RÁPIDA</p><h2 id="dialogTitle">Nova tarefa</h2></div><button class="close-dialog" value="cancel" aria-label="Fechar">×</button></div><label class="field-label">Título<input id="dialogInput" required maxlength="90" placeholder="O que precisa ser feito?" /></label><div class="dialog-actions"><button class="secondary-btn" value="cancel">Cancelar</button><button class="primary-btn" id="dialogSave" value="default">Salvar</button></div></form></dialog>
+  <dialog id="moodDialog"><form method="dialog"><div class="dialog-head"><div><p class="eyebrow">CHECK-IN PESSOAL</p><h2>Como você está hoje?</h2></div><button class="close-dialog" value="cancel">×</button></div><div class="mood-options"><button type="button" data-mood="Excelente" data-face="😄">😄<small>Excelente</small></button><button type="button" data-mood="Bem" data-face="🙂">🙂<small>Bem</small></button><button type="button" data-mood="Neutro" data-face="😐">😐<small>Neutro</small></button><button type="button" data-mood="Cansado" data-face="😴">😴<small>Cansado</small></button><button type="button" data-mood="Difícil" data-face="😟">😟<small>Difícil</small></button></div></form></dialog>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+# ROTINAS DO SECRETARIO (v3; copiado da v2 em 25/11/2026)
+# O arquivo que vale fica em C:\Users\SeuUsuario\.orquestria\rotinas\rotinas.yaml (fora do Drive).
+# Este aqui e o modelo guardado junto do codigo.
+# ---------------------------------------------------------------------------
+# Todas comecam INATIVAS (ativa: false) e em modo ENSAIO (nada sai, nada sobe).
+# Para ligar uma rotina: 1) preencha os dados que faltam (destinatarios, pastas, mapa),
+# 2) rode /rodar <rotina> em ensaio e confira, 3) so entao ative e, bem depois, mude
+# para "modo: real" (e desligue o ensaio no bot com confirmacao dupla).
+#
+# "quando" = horario no formato cron: minuto hora dia-do-mes mes dia-da-semana.
+# Dica: escreva o dia da semana por NOME (mon, tue, wed, thu, fri, sat, sun).
+# Horarios abaixo sao SUGESTOES, ajuste a vontade.
+# Senhas NUNCA aqui: ficam no Windows Credential Manager, servico 'secretario_v3'.
+
+# Envio de e-mail (SMTP). Exemplos: Gmail smtp.gmail.com / 587 (senha de app);
+# Outlook/Hotmail smtp-mail.outlook.com / 587. Senha: chave 'email_smtp' do keyring.
+email:
+  smtp_host: "smtp-mail.outlook.com"   # Outlook (confirmado pelo usuario em 20/11/2026)
+  smtp_porta: 587
+  usuario: ""              # A CONFIRMAR (seu e-mail de envio)
+  remetente: ""            # opcional; se vazio usa o usuario
+  seguranca: starttls      # starttls | ssl | nenhuma
+
+# Hub (site com login). Usuario pode ficar aqui ou no keyring ('ataehub_usuario').
+# Senha: keyring, chave 'ataehub'.
+hub:
+  usuario: ""              # A CONFIRMAR
+  headless: true           # false = mostra o navegador (util para conferir os seletores)
+
+rotinas:
+  - id: relatorio_rubem_kunio
+    nome: "Relatorio mensal Rubem e Kunio"
+    maquina: pc
+    quando: "0 9 5 * *"            # dia 5 de cada mes, 9h (sugestao)
+    ativa: false
+    modo: ensaio
+    parametros:
+      pasta_pdfs: entrada_rotinas/rubem_kunio
+      planilha_base: entrada_rotinas/rubem_kunio/planilha_base.xlsx
+      destinatarios: []            # A CONFIRMAR: ["fulano@empresa.com"]
+      assunto: "Relatorio mensal Rubem e Kunio - {mes}"
+
+  - id: zip_hotmail_hub
+    nome: "Baixar .zip do Hotmail e subir no hub"
+    maquina: pc
+    quando: "30 7 * * *"           # todo dia 7h30 (sugestao)
+    ativa: false
+    modo: ensaio
+    parametros:
+      caixa:
+        tipo: pasta_local          # pasta_local (teste/manual) | outlook_graph (Hotmail de verdade, V2)
+        pasta: entrada_rotinas/hotmail_zip
+        padrao: "*.zip"
+
+  - id: relatorio_semanal_email
+    nome: "Relatorio semanal por e-mail (notebook)"
+    maquina: notebook
+    quando: "0 8 * * mon"          # segunda 8h (sugestao)
+    ativa: false
+    modo: ensaio
+    parametros:
+      pasta_origem: entrada_rotinas/semanal   # A CONFIRMAR: pasta real no notebook
+      padrao: "*"
+      janela_dias: 7
+      destinatarios: []            # A CONFIRMAR
+      assunto: "Relatorios da semana {semana}"
+
+  - id: boletos_hub
+    nome: "Boletos para o hub (notebook)"
+    maquina: notebook
+    quando: "0 9 * * mon-fri"      # dias uteis 9h (sugestao)
+    ativa: false
+    modo: ensaio
+    parametros:
+      pasta_boletos: entrada_rotinas/boletos  # A CONFIRMAR: pasta real no notebook
+      padrao: "*.pdf"
+
+  - id: agendamento_mercado
+    nome: "Agendamento em mercados (esqueleto)"
+    maquina: notebook
+    quando: "0 8 * * mon"
+    ativa: false
+    modo: ensaio
+    parametros:
+      portal: "A CONFIRMAR"        # qual site de mercado usar

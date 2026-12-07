@@ -1,0 +1,237 @@
+<title>Prova do Maestro App</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- Etapa 5 (27/11/2026): prova de conceito do "Install as app". Sem senha, sem dado pessoal, sem "acesso total".
+     Só mede o que a janela instalada consegue fazer: avisos, ícone na bandeja e se alcança o painel local. -->
+<!-- Versão 2 (27/11/2026, a pedido do usuário): pede também "acesso total", mas o código só usa fs.readFile
+     de um arquivo (o sinal de vida do motor). Nunca grava, apaga nem roda programa. -->
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["notifications", "menu-bar", "full-access"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+  /* Layout: uma coluna estreita de cartões de teste, como uma ficha de inspeção; resultado copiável no fim. */
+  :root {
+    --bg: #f3f5f6; --card: #ffffff; --fg: #1c2629; --muted: #5d6b70; --line: #d9e0e2;
+    --accent: #1f6f78; --ok: #23824a; --warn: #a8660b; --bad: #b3372e;
+    --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --body: "Inter", "Segoe UI", system-ui, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #12191b; --card: #1a2427; --fg: #e3ebed; --muted: #94a5aa; --line: #2b3a3e;
+    --accent: #5fb7c0; --ok: #5cc48a; --warn: #e0a54a; --bad: #ec7a70; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #12191b; --card: #1a2427; --fg: #e3ebed; --muted: #94a5aa; --line: #2b3a3e;
+    --accent: #5fb7c0; --ok: #5cc48a; --warn: #e0a54a; --bad: #ec7a70; color-scheme: dark }
+  body { background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  main { max-width: 44rem; margin: 0 auto; padding-block: 2rem 3rem; display: grid; gap: 1rem; }
+  h1 { font-family: var(--display); font-size: 1.6rem; margin: 0; text-wrap: balance; }
+  h2 { font-family: var(--display); font-size: 1.05rem; margin: 0; }
+  p { margin: 0; }
+  .sub { color: var(--muted); max-width: 62ch; }
+  .teste { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; display: grid; gap: .6rem; min-width: 0; }
+  .cab { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
+  .pill { font-size: .78rem; font-weight: 600; letter-spacing: .02em; padding: .15rem .55rem; border-radius: 99px; border: 1px solid currentColor; }
+  .pill.espera { color: var(--muted); } .pill.ok { color: var(--ok); } .pill.aviso { color: var(--warn); } .pill.mal { color: var(--bad); }
+  .det { color: var(--muted); font-size: .92rem; overflow-wrap: anywhere; }
+  button { font: inherit; font-weight: 600; color: var(--card); background: var(--accent); border: 0; border-radius: 8px; padding: .5rem .9rem; cursor: pointer; justify-self: start; }
+  button:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+  button:disabled { opacity: .5; cursor: default; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; margin: 0; font-size: .92rem; }
+  dt { color: var(--muted); } dd { margin: 0; font-family: var(--mono); }
+  pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: .8rem; margin: 0; overflow-x: auto; font-family: var(--mono); font-size: .82rem; white-space: pre-wrap; }
+</style>
+
+<main>
+  <header style="display:grid;gap:.4rem">
+    <h1>Prova do Maestro App</h1>
+    <p class="sub">Esta página só testa o que o "Instalar como app" consegue fazer no seu Windows. Ela não tem senha, não lê seus arquivos e não roda programas.</p>
+  </header>
+
+  <section class="teste" aria-labelledby="t0">
+    <div class="cab"><h2 id="t0">Onde esta página está aberta</h2><span class="pill espera" id="p0">verificando…</span></div>
+    <p class="det" id="d0">Esperando o Claude responder.</p>
+    <button id="instalar" hidden>Instalar como app</button>
+    <dl id="perms" hidden></dl>
+  </section>
+
+  <section class="teste" aria-labelledby="t1">
+    <div class="cab"><h2 id="t1">1. Aviso na tela</h2><span class="pill espera" id="p1">não testado</span></div>
+    <p class="det" id="d1">Manda um aviso do Windows, como o painel faria quando algo espera o seu OK.</p>
+    <button id="b1" disabled>Mandar aviso de teste</button>
+  </section>
+
+  <section class="teste" aria-labelledby="t2">
+    <div class="cab"><h2 id="t2">2. Ícone na bandeja</h2><span class="pill espera" id="p2">não testado</span></div>
+    <p class="det" id="d2">Põe um ícone perto do relógio do Windows. Some quando a janela fecha.</p>
+    <button id="b2" disabled>Pôr ícone na bandeja</button>
+  </section>
+
+  <section class="teste" aria-labelledby="t3">
+    <div class="cab"><h2 id="t3">3. Alcança o painel local?</h2><span class="pill espera" id="p3">não testado</span></div>
+    <p class="det" id="d3">Tenta só bater na porta do Painel do Maestro (127.0.0.1:8765), sem senha. Abra o painel pelo atalho antes. O esperado, pela segurança, é não conseguir ler nada.</p>
+    <button id="b3">Testar o alcance</button>
+  </section>
+
+  <section class="teste" aria-labelledby="t5">
+    <div class="cab"><h2 id="t5">4. Ler o sinal de vida do motor</h2><span class="pill espera" id="p5">não testado</span></div>
+    <p class="det" id="d5">Pede o "acesso total" e lê um único arquivo: o sinal de vida que o motor grava no Vault. Só lê; não grava, não apaga e não roda nada.</p>
+    <button id="b5" disabled>Pedir acesso e ler</button>
+  </section>
+
+  <section class="teste" aria-labelledby="t4">
+    <div class="cab"><h2 id="t4">Resultado para mandar ao Maestro</h2></div>
+    <pre id="res">Ainda sem resultado.</pre>
+    <button id="copiar">Copiar resultado</button>
+  </section>
+</main>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const res = { onde: "?", instalacao: "?", sistema: "?", permissoes: {}, aviso: "não testado", bandeja: "não testado", alcance: "não testado", leitura: "não testado" };
+function pill(n, classe, texto) { const p = $("p" + n); p.className = "pill " + classe; p.textContent = texto; }
+function det(n, texto) { $("d" + n).textContent = texto; }
+function atualizarRes() {
+  const linhas = [
+    "Prova do Maestro App — " + new Date().toLocaleString("pt-BR"),
+    "Onde: " + res.onde, "Instalação: " + res.instalacao, "Sistema: " + res.sistema,
+    "Permissões: " + (Object.keys(res.permissoes).length ? Object.entries(res.permissoes).map(([k, v]) => k + "=" + v).join(", ") : "—"),
+    "1 aviso: " + res.aviso, "2 bandeja: " + res.bandeja, "3 alcance do painel: " + res.alcance,
+    "4 leitura do motor: " + res.leitura,
+  ];
+  $("res").textContent = linhas.join("\n");
+}
+
+function desenharIcone() {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#1f6f78"; g.beginPath(); g.roundRect(8, 8, 240, 240, 52); g.fill();
+  g.strokeStyle = "#ffffff"; g.lineWidth = 18; g.lineCap = "round";
+  g.beginPath(); g.moveTo(70, 190); g.lineTo(186, 66); g.stroke();          // a batuta
+  g.fillStyle = "#ffffff"; g.beginPath(); g.arc(70, 190, 22, 0, Math.PI * 2); g.fill();
+  return c.toDataURL("image/png");
+}
+
+// Teste 3 não depende do app: vale também no navegador, para comparar.
+let bloqueioCSP = null;
+document.addEventListener("securitypolicyviolation", (e) => {
+  if (String(e.blockedURI).includes("127.0.0.1")) bloqueioCSP = e.violatedDirective || e.effectiveDirective || "csp";
+});
+$("b3").addEventListener("click", async () => {
+  $("b3").disabled = true; pill(3, "espera", "testando…"); bloqueioCSP = null;
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
+  try {
+    await fetch("http://127.0.0.1:8765/", { mode: "no-cors", cache: "no-store", signal: ctl.signal });
+    pill(3, "aviso", "a porta respondeu");
+    det(3, "A página chegou até a porta do painel, mas não consegue ler a resposta (o navegador esconde, e o painel recusa sites de fora). Sem a senha, nada sai.");
+    res.alcance = "chegou na porta, resposta ilegível (opaca)";
+  } catch (e) {
+    await new Promise((r) => setTimeout(r, 50));
+    if (bloqueioCSP) {
+      pill(3, "ok", "bloqueado na saída");
+      det(3, "O próprio Claude impede esta página de falar com o seu computador (" + bloqueioCSP + "). O painel fica fora de alcance.");
+      res.alcance = "bloqueado pela regra de segurança da página (" + bloqueioCSP + ")";
+    } else if (e.name === "AbortError") {
+      pill(3, "ok", "sem resposta");
+      det(3, "Não houve resposta em 5 segundos. O painel pode estar desligado ou a ligação foi barrada.");
+      res.alcance = "sem resposta em 5 s";
+    } else {
+      pill(3, "ok", "não alcança");
+      det(3, "A ligação falhou (" + e.message + "). Se o painel estava aberto, foi barrada no caminho.");
+      res.alcance = "falhou: " + e.message;
+    }
+  } finally { clearTimeout(t); $("b3").disabled = false; atualizarRes(); }
+});
+
+$("copiar").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("res").textContent); $("copiar").textContent = "Copiado"; }
+  catch { const s = getSelection(); const r = document.createRange(); r.selectNodeContents($("res")); s.removeAllRanges(); s.addRange(r); $("copiar").textContent = "Selecionado: use Ctrl+C"; }
+  setTimeout(() => { $("copiar").textContent = "Copiar resultado"; }, 2500);
+});
+
+atualizarRes();
+const desktop = await claude.use("desktop");
+
+if (!desktop) {
+  pill(0, "mal", "sem recurso de app"); res.onde = "sem o recurso desktop (null)";
+  det(0, "Aqui o Claude não oferece o recurso de app (navegador comum, celular ou conta sem a função). Abra esta página no app do Claude no Windows.");
+} else if (!desktop.window) {
+  res.onde = "fora da janela do app";
+  const estado = await desktop.install.state().catch(() => "erro");
+  res.instalacao = estado;
+  if (estado === "available") {
+    pill(0, "aviso", "ainda não instalado");
+    det(0, "Você está vendo a página dentro do Claude. Clique em instalar; depois abra o app novo pelo ícone e refaça os testes lá.");
+    $("instalar").hidden = false;
+    $("instalar").addEventListener("click", async () => {
+      const r = await desktop.install.request().catch((e) => "erro: " + e.message);
+      res.instalacao = "pedido: " + r; atualizarRes();
+      det(0, r === "installed" ? "Instalado. Abra o app \"Prova do Maestro App\" pelo menu Iniciar ou pela Área de Trabalho e refaça os testes lá." : "Resposta: " + r);
+    });
+  } else if (estado === "installed") {
+    pill(0, "ok", "já instalado"); det(0, "Este computador já tem o app. Abra-o pelo menu Iniciar e refaça os testes lá dentro.");
+  } else {
+    pill(0, "mal", "instalação indisponível"); det(0, "Aqui não dá para instalar (navegador, celular ou janela solta). Abra no app do Claude no Windows.");
+  }
+} else {
+  res.onde = "DENTRO da janela do app instalado"; res.instalacao = "instalado";
+  pill(0, "ok", "dentro do app");
+  det(0, "Esta é a janela do app instalado. Agora os testes 1 e 2 valem.");
+  desktop.app.dock.setIcon(desenharIcone()).catch(() => {});
+  res.sistema = (await desktop.os.platform().catch(() => "?")) + " / " + (await desktop.os.arch().catch(() => "?"));
+  try {
+    res.permissoes = await desktop.permissions.state();
+    const dl = $("perms"); dl.hidden = false;
+    const nomes = { notifications: "avisos", "menu-bar": "bandeja", shortcuts: "atalhos", overlay: "janela flutuante", "full-access": "acesso total" };
+    for (const [k, v] of Object.entries(res.permissoes)) {
+      const dt = document.createElement("dt"); dt.textContent = nomes[k] || k;
+      const dd = document.createElement("dd"); dd.textContent = v; dl.append(dt, dd);
+    }
+  } catch (e) { res.permissoes = { erro: e.message }; }
+
+  $("b1").disabled = false;
+  $("b1").addEventListener("click", async () => {
+    try {
+      await desktop.notification.show({ body: "Maestro (teste): um pedido espera o seu OK. Nada real aconteceu." });
+      pill(1, "ok", "funcionou"); det(1, "O aviso foi enviado. Confira se apareceu no canto da tela."); res.aviso = "enviado";
+    } catch (e) { pill(1, "mal", "não funcionou"); det(1, "Erro: " + e.message); res.aviso = "erro: " + e.message; }
+    atualizarRes();
+  });
+
+  $("b2").disabled = false;
+  $("b2").addEventListener("click", async () => {
+    try {
+      await desktop.tray.set({ icon: desenharIcone(), iconIsTemplate: false, toolTip: "Prova do Maestro: teste da bandeja",
+        click: () => desktop.window.show().catch(() => {}) });
+      pill(2, "ok", "funcionou"); det(2, "Veja perto do relógio. Clicar nele traz esta janela de volta."); res.bandeja = "ícone posto";
+    } catch (e) { pill(2, "mal", "não funcionou"); det(2, "Erro: " + e.message); res.bandeja = "erro: " + e.message; }
+    atualizarRes();
+  });
+
+  const STATUS = "~/Meu Drive/Biblioteca_v3/07_SISTEMA_DADOS/system_status.json";
+  $("b5").disabled = false;
+  $("b5").addEventListener("click", async () => {
+    $("b5").disabled = true; pill(5, "espera", "pedindo…");
+    try {
+      const p = await desktop.permissions.request(["full-access"]);
+      res.permissoes = await desktop.permissions.state();
+      if (p["full-access"] !== "granted") {
+        pill(5, "aviso", "acesso não dado"); det(5, "O acesso total ficou como \"" + p["full-access"] + "\". Nada foi lido.");
+        res.leitura = "acesso total = " + p["full-access"];
+        return;
+      }
+      const dados = JSON.parse(await desktop.fs.readFile(STATUS, "utf8"));
+      const m = dados.motor || {};
+      const idade = m.batida ? Math.round((Date.now() - new Date(m.batida).getTime()) / 1000) : null;
+      const c = m.contagem || {};
+      const vivo = idade !== null && idade < 300;
+      pill(5, vivo ? "ok" : "aviso", vivo ? "leu: motor vivo" : "leu: motor sem sinal");
+      det(5, "Último sinal do motor há " + (idade ?? "?") + " s · concluídos " + (c.completed || 0) + " · falhas " + (c.failed || 0) + ". Só li; nada mudou.");
+      res.leitura = "leu; sinal há " + (idade ?? "?") + " s; concluídos " + (c.completed || 0) + ", falhas " + (c.failed || 0);
+    } catch (e) {
+      pill(5, "mal", "não leu"); det(5, "Erro: " + e.message); res.leitura = "erro: " + e.message;
+    } finally { $("b5").disabled = false; atualizarRes(); }
+  });
+}
+atualizarRes();
+</script>

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "additionalDirectories": [
+      "C:/Users/SeuUsuario/Meu Drive/Biblioteca_v3",
+      "C:/Users/SeuUsuario/Desktop/orquestra-mvp",
+      "C:/Users/SeuUsuario/.orquestria",
+      "C:/Users/SeuUsuario",
+      "C:"
+
+    ],
+    "allow": [
+      "PowerShell",
+      "WebSearch",
+      "Bash(C:/Users/SeuUsuario/.orquestria/venv/Scripts/python.exe -m pytest *)",
+      "Bash(C:/Users/SeuUsuario/.orquestria/venv/Scripts/python.exe scripts/*)",
+      "Bash(ls *)",
+      "Bash(grep *)",
+      "Bash(wc *)",
+      "Bash(sort *)",
+      "Bash(mkdir *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ],
+    "deny": [
+      "Agent(Explore)",
+      "Agent(general-purpose)",
+      "Agent(claude)",
+      "Bash(rm -rf *)",
+      "Bash(claude --dangerously-skip-permissions *)",
+      "PowerShell(Remove-Item *)",
+      "Read(./.env)",
+      "Read(**/.env)",
+      "Read(~/.orquestria/.env)",
+      "Edit(~/.orquestria/.env)",
+      "Bash(*.env *)",
+      "Bash(*.env)",
+      "Bash(*/.orquestria/.env*)",
+      "PowerShell(*.env *)",
+      "PowerShell(*.env)"
+    ]
+  },
+  "model": "opus"
+}
