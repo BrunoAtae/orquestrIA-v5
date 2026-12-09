@@ -92,7 +92,10 @@ def test_vivo_diz_que_o_motor_esta_vivo_com_sinal_recente(cfg, cliente, monkeypa
     assert d["motor_vivo"] is True and d["sinal_de_vida_ha_s"] == 12
 
 
-def test_tarefas_pede_senha(cliente, lista):
+def test_tarefas_pede_senha(cliente, lista, monkeypatch):
+    # 09/12/2026: a rota lê o relógio de verdade; sem prender o "hoje", a tarefa feita em 02/12 sai da coluna
+    # "feito" (últimos 7 dias) e o total cai para 3. Mesmo relógio da lista, como nos outros testes de rota.
+    monkeypatch.setattr(mod_porta, "agora", lambda fuso: datetime(2026, 12, 2, 12, 0))
     assert cliente.get("/tarefas").status_code == 401
     assert cliente.get("/tarefas", headers=com_senha("errada")).status_code == 401
     r = cliente.get("/tarefas", headers=com_senha())
