@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎼 OrquestrIA v3
+# 🎼 OrquestrIA
 
 ### Um secretário com Inteligência Artificial que não inventa: a IA propõe, o Python decide, executa e prova.
 
@@ -12,7 +12,7 @@
 ![Flutter](https://img.shields.io/badge/app-Flutter%20(Android%20·%20Windows)-02569B?logo=flutter&logoColor=white)
 ![Supabase](https://img.shields.io/badge/banco-Supabase-3FCF8E?logo=supabase&logoColor=white)
 ![Railway](https://img.shields.io/badge/servidor-Railway-0B0D0E?logo=railway&logoColor=white)
-[![Testes](https://github.com/BrunoAtae/orquestrIA-v4/actions/workflows/testes.yml/badge.svg)](https://github.com/BrunoAtae/orquestrIA-v4/actions/workflows/testes.yml)
+[![Testes](https://github.com/BrunoAtae/orquestrIA-v5/actions/workflows/testes.yml/badge.svg)](https://github.com/BrunoAtae/orquestrIA-v5/actions/workflows/testes.yml)
 ![Status](https://img.shields.io/badge/status-encerrado%20·%20dez%2F2026-lightgrey)
 ![Licença](https://img.shields.io/badge/licença-MIT-blue)
 
@@ -224,7 +224,7 @@ arquivos, pgvector) · Railway · Claude (por um gateway próprio) · Google Age
 | Código de testes | ~**21 mil** linhas |
 | Código do app (Dart) | ~**9 mil** linhas |
 | Migrações do banco | **16** |
-| Commits | **264** no `main` em 07/12/2026 (187 sem contar os merges de PR) |
+| Commits | **264** no `main` do repositório de desenvolvimento em 07/12/2026 (187 sem contar os merges de PR) |
 
 ---
 
@@ -288,6 +288,10 @@ como rodar, testes, histórico e o que falta.
 ---
 
 ## 🔒 Sobre a versão pública
+
+Este repositório é uma cópia limpa, publicada num único commit e gerada por
+[`scripts/gerar_versao_publica.py`](scripts/gerar_versao_publica.py). O histórico de desenvolvimento (os commits e
+pull requests contados acima) ficou num repositório privado, porque tem os nomes reais.
 
 Os nomes reais de pessoas, empresas e pastas do computador foram trocados por fictícios (por exemplo *Alex*,
 *Renata*, *Vitale* e *Brisa*; os agentes das empresas viraram *Empresa A* e *Empresa B*). As imagens usam dados de
