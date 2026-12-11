@@ -8,7 +8,8 @@
   com calma (o pedido em andamento termina o passo; o que ficar pela metade a próxima partida recupera).
 
 Variáveis (nenhuma no código): SUPABASE_URL, SUPABASE_CHAVE_SERVICO, SUPABASE_CHAVE_PUBLICA, ORQUESTRIA_ADMIN_ID,
-PORT (o Railway define). Opcionais: FIREBASE_CONTA_JSON_B64 (push), ORQUESTRIA_CONFIG_NUVEM (caminho do toml).
+PORT (o Railway define). Opcionais: FIREBASE_CONTA_JSON_B64 (push), ORQUESTRIA_CONFIG_NUVEM (caminho do toml),
+ORQUESTRIA_WEB=desligado (tira a página /web do ar).
 """
 from __future__ import annotations
 
@@ -217,6 +218,9 @@ def _rotas_extras(cfg, env, armazem, motor, transporte, relogio, conector=None) 
     if equipe is not None:             # F6: link temporário das entregas do Maestro
         from app.api.maestro_nuvem import rotas_maestro
         rotas.append(rotas_maestro(lambda: equipe.entregas))
+    from app.api.web_nuvem import rotas_web, web_ligada  # versão web: a conversa no navegador (/web)
+    if web_ligada(env):
+        rotas.append(rotas_web(env["SUPABASE_URL"], env["SUPABASE_CHAVE_PUBLICA"]))
     return rotas
 
 

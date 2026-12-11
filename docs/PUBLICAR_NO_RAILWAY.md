@@ -205,6 +205,7 @@ As variáveis `SUPABASE_EMAIL`, `SUPABASE_SENHA`, `SUPABASE_SECRET_KEY` e `FIREB
   Google Agenda, Gmail só leitura e Spotify de cada pessoa (F7, se as variáveis do Google/Spotify estiverem criadas).
 - **Com a Parte 3b:** leitura de foto e "entender frase difícil" (Gateway, F2), o Maestro em equipe com revisor e
   entregas (F6) e a memória das notas como contexto do Maestro (F8).
+- **No navegador:** a página `/web` do próprio servidor (Conversa, Aprovações, Saúde). Ver `docs/PUBLICAR_NA_WEB.md`.
 - **Ainda não:** rotinas; telas de ver/apagar a memória e as preferências; botão de baixar entregas no app.
 
 ## Se der errado

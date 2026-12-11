@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>OrquestrIA</title>
+<style>
+:root{--f:#f6f7f9;--c:#fff;--t:#1d2330;--s:#667085;--b:#e3e6eb;--a:#2f5bd3;--ok:#16794a;--no:#b42318;--w:#fff6e5}
+@media(prefers-color-scheme:dark){:root{--f:#13161c;--c:#1c2029;--t:#e7e9ee;--s:#98a2b3;--b:#2c3240;--a:#7c9cff;--ok:#3ccf8e;--no:#ff7a70;--w:#3a2f17}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,Segoe UI,sans-serif;background:var(--f);color:var(--t)}
+header{display:flex;gap:6px;align-items:center;padding:10px 16px;background:var(--c);border-bottom:1px solid var(--b);position:sticky;top:0;flex-wrap:wrap}
+header b{margin-right:12px}.aba{border:0;background:none;color:var(--s);padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit}
+.aba.on{background:var(--f);color:var(--t);font-weight:600}.sel{margin-left:auto;color:var(--s);font-size:13px}
+.n{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--no);color:#fff;font-size:12px;text-align:center;margin-left:4px}
+main{max-width:860px;margin:0 auto;padding:16px}.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:14px;margin-bottom:12px}
+#msgs{display:flex;flex-direction:column;gap:8px;padding-bottom:90px}.m{max-width:80%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word}
+.eu{align-self:flex-end;background:var(--a);color:#fff}.ele{align-self:flex-start;background:var(--c);border:1px solid var(--b)}
+.m small{display:block;color:var(--s);font-size:12px;margin-top:4px}.eu small{color:#dfe6ff}
+#barra{position:fixed;left:0;right:0;bottom:0;background:var(--c);border-top:1px solid var(--b);padding:10px}
+#barra div{max-width:860px;margin:0 auto;display:flex;gap:8px}textarea,input{flex:1;font:inherit;padding:9px;border:1px solid var(--b);border-radius:8px;background:var(--f);color:var(--t)}
+textarea{resize:none;height:44px}button.p{background:var(--a);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer}
+button.s{background:none;border:1px solid var(--b);color:var(--t);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+button.ok{background:var(--ok);color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit}
+button.no{background:none;color:var(--no);border:1px solid var(--no);border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit}
+button:disabled{opacity:.5;cursor:default}.mut{color:var(--s);font-size:13px}.cota{background:var(--w);border-radius:8px;padding:6px 10px;display:inline-block;margin:6px 0}
+label{display:block;margin:10px 0 4px;font-size:13px;color:var(--s)}form input[type=email],form input[type=password]{width:100%}.erro{color:var(--no)}
+.tag{font-size:12px;padding:2px 8px;border-radius:9px;border:1px solid var(--b);color:var(--s)}
+ol{margin:6px 0 6px 18px;padding:0}.linha{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.oculto{display:none}a{color:var(--a)}
+.caixa{display:flex;gap:8px;align-items:center;margin:12px 0;color:var(--t);font-size:14px}.caixa input{flex:none}
+</style></head><body>
+<header><b>OrquestrIA</b>
+<button class="aba on oculto" data-aba="conversa">Conversa</button>
+<button class="aba oculto" data-aba="aprovacoes">Aprovações<span id="nAprov"></span></button>
+<button class="aba oculto" data-aba="saude" id="abaSaude">Saúde</button>
+<span class="sel" id="quem"></span><button class="s oculto" id="sair">Sair</button></header>
+<main>
+<section id="entrar" class="oculto"><div class="card"><h3>Entrar</h3>
+<p class="mut">Use o e-mail e a senha que o administrador criou para você. A senha vai direto para o login (Supabase) e não fica guardada.</p>
+<form id="fEntrar"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="username" required>
+<label for="senha">Senha</label><input id="senha" name="senha" type="password" autocomplete="current-password" required>
+<label class="caixa"><input type="checkbox" name="manter" id="manter"> Manter conectada neste computador (só em computador seu)</label>
+<p id="eEntrar" class="erro"></p><button class="p" id="bEntrar">Entrar</button></form></div></section>
+<section id="conversa" class="oculto"><div id="msgs"></div>
+<div id="barra"><div><textarea id="texto" placeholder="Escreva para o Secretário… (Enter envia; Shift+Enter pula linha)"></textarea>
+<button class="p" id="enviar">Enviar</button></div></div></section>
+<section id="aprovacoes" class="oculto"><div class="linha"><h3 style="margin:0">Esperando o seu OK</h3><button class="s" id="atualizar">Atualizar</button></div>
+<div id="lAprov"><p class="mut">Carregando…</p></div><h3>Acompanhando</h3><div id="lAcomp"><p class="mut">Nada por enquanto.</p></div></section>
+<section id="saude" class="oculto"><div class="card" id="cSaude"><p class="mut">Carregando…</p></div>
+<div class="card"><div class="linha"><button class="p" id="testar">Testar o Haiku</button><span id="rTeste" class="mut">Faz uma chamada curta de verdade ao Haiku pelo servidor.</span></div></div></section>
+<noscript><p>Esta página precisa de JavaScript ligado.</p></noscript>
+</main>
+<script src="/web/app.js"></script>
+</body></html>
